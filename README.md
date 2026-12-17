@@ -39,7 +39,7 @@ Open the Render link and type a website address, such as `example.com`.
 
 - Press **Enter** to open the site.
 - Press **Esc** or click the small home button to return to the URL box.
-- The first load can be slow after the free Render service has been idle.
+- The first load can take about a minute after the free Render service has been idle for 15 minutes.
 - Sites that block proxies, require a captcha, or use strict login checks may not work.
 - Use the proxy only where you have permission to do so.
 
