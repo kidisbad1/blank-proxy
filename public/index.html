@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>New Tab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #fff;
+      color: #111;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { width: min(92vw, 620px); }
+    form { position: relative; margin: 0; }
+    #url {
+      width: 100%;
+      height: 58px;
+      padding: 0 62px 0 22px;
+      border: 1px solid #dcdcdc;
+      border-radius: 16px;
+      outline: none;
+      background: #fff;
+      color: #111;
+      font: inherit;
+      font-size: 17px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .07);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    #url::placeholder { color: #999; }
+    #url:focus {
+      border-color: #111;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, .1), 0 0 0 3px rgba(17, 17, 17, .06);
+    }
+    #go {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #111;
+      color: #fff;
+      cursor: pointer;
+      transition: background .15s ease, transform .1s ease;
+    }
+    #go:hover { background: #333; }
+    #go:active { transform: scale(.94); }
+    #go:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+    #go .spin {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .busy #go .arrow { display: none; }
+    .busy #go .spin { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin: 10px 0 0;
+      color: #b42318;
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .error:empty { display: none; }
+    #view {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    #view[hidden] { display: none; }
+    #home {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, .12);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .88);
+      color: #111;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+      opacity: .6;
+      transition: opacity .15s ease, transform .1s ease;
+    }
+    .browsing #home { display: grid; }
+    #home:hover { opacity: 1; }
+    #home:active { transform: scale(.94); }
+    #home:focus-visible { outline: 2px solid #111; outline-offset: 2px; opacity: 1; }
+    @media (max-width: 480px) {
+      #url { height: 54px; font-size: 16px; }
+      #go { top: 7px; right: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #url, #go, #home { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <form id="form" autocomplete="off" novalidate>
+      <input
+        id="url"
+        name="url"
+        type="text"
+        inputmode="url"
+        enterkeyhint="go"
+        placeholder="Enter a website URL"
+        aria-label="Website URL"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        autofocus
+      >
+      <button id="go" type="submit" aria-label="Open website">
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span class="spin" aria-hidden="true"></span>
+      </button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <button id="home" type="button" aria-label="Back to URL box" title="Back to URL box (Esc)">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+  </button>
+
+  <script src="/scram/scramjet.all.js"></script>
+  <script src="/baremux/index.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const form = document.getElementById("form");
+      const input = document.getElementById("url");
+      const error = document.getElementById("error");
+      const home = document.getElementById("home");
+
+      const { ScramjetController } = $scramjetLoadController();
+      const scramjet = new ScramjetController({
+        files: {
+          wasm: "/scram/scramjet.wasm.wasm",
+          all: "/scram/scramjet.all.js",
+          sync: "/scram/scramjet.sync.js"
+        }
+      });
+      scramjet.init();
+
+      const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+      let frame = null;
+      let view = null;
+      let busy = false;
+
+      // Start the service worker early so the first search is fast.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+
+      function normalize(raw) {
+        let value = raw.trim();
+        if (!value) return null;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = "https://" + value;
+        try {
+          const url = new URL(value);
+          if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+          if (!url.hostname) return null;
+          if (!url.hostname.includes(".") && !url.hostname.includes(":") && url.hostname !== "localhost") return null;
+          return url.href;
+        } catch {
+          return null;
+        }
+      }
+
+      function setBusy(state) {
+        busy = state;
+        form.classList.toggle("busy", state);
+        document.getElementById("go").disabled = state;
+      }
+
+      function waitForController() {
+        if (navigator.serviceWorker.controller) return Promise.resolve();
+        return new Promise((done) => {
+          const finish = () => {
+            navigator.serviceWorker.removeEventListener("controllerchange", finish);
+            done();
+          };
+          navigator.serviceWorker.addEventListener("controllerchange", finish);
+          setTimeout(finish, 1000);
+        });
+      }
+
+      function closeView() {
+        if (frame) {
+          frame.frame.remove();
+          frame = null;
+          view = null;
+        }
+        document.body.classList.remove("browsing");
+        error.textContent = "";
+        input.focus();
+        input.select();
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (busy) return;
+
+        const target = normalize(input.value);
+        if (!target) {
+          error.textContent = "Enter a website address, like example.com";
+          input.focus();
+          return;
+        }
+
+        error.textContent = "";
+        setBusy(true);
+
+        try {
+          if (!("serviceWorker" in navigator)) {
+            throw new Error("This browser does not support the proxy.");
+          }
+
+          await navigator.serviceWorker.register("/sw.js");
+          await navigator.serviceWorker.ready;
+          await waitForController();
+
+          const wispUrl =
+            (location.protocol === "https:" ? "wss" : "ws") +
+            "://" +
+            location.host +
+            "/wisp/";
+
+          if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
+            await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+          }
+
+          if (frame) frame.frame.remove();
+          error.textContent = "";
+
+          frame = scramjet.createFrame();
+          view = frame.frame;
+          view.id = "view";
+          view.title = "Browsing";
+          view.hidden = true;
+          document.body.appendChild(view);
+          document.body.classList.add("browsing");
+          view.hidden = false;
+
+          frame.go(target);
+        } catch (err) {
+          if (frame) {
+            frame.frame.remove();
+            frame = null;
+            view = null;
+          }
+          document.body.classList.remove("browsing");
+          error.textContent = !window.isSecureContext
+            ? "This proxy needs HTTPS (or localhost) to work."
+            : "C        : "C
