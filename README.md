@@ -15,7 +15,7 @@ The repository includes `render.yaml`. Render uses these settings:
 
 - Runtime: Node.js `20.20.2` (from `.node-version`)
 - Plan: Free
-- Build command: `npm ci --omit=dev`
+- Build command: `npm install --omit=dev`
 - Start command: `node server.js`
 - Health check: `/`
 - Host: `0.0.0.0`
@@ -28,7 +28,7 @@ If you create the service by hand instead of using the Blueprint:
 
 1. Create a new **Web Service** on Render and pick this repository.
 2. Set the runtime to **Node**.
-3. Set the build command to `npm ci --omit=dev`.
+3. Set the build command to `npm install --omit=dev`.
 4. Set the start command to `node server.js`.
 5. Add an environment variable named `HOST` with the value `0.0.0.0`.
 6. Choose the **Free** plan and deploy.
@@ -48,7 +48,7 @@ Open the Render link and type a website address, such as `example.com`.
 You need Node.js 20.
 
 ```bash
-npm ci
+npm install
 npm start
 ```
 
@@ -59,7 +59,9 @@ You can set `PORT` and `HOST` if you need different values. Service workers need
 ## Files
 
 - `server.js` serves the page and runs the proxy server.
-- `public/index.html` is the blank page, URL box, and browser logic.
+- `public/index.html` is the blank page and URL box.
+- `public/style.css` has the page styles.
+- `public/app.js` opens sites and returns to the URL box.
 - `public/sw.js` is the service worker that routes site requests.
 - `render.yaml` is the Render Blueprint.
 - `Dockerfile` is an optional container build.
